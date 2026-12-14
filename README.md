@@ -28,6 +28,7 @@
   #scene{position:fixed;inset:0;width:100%;height:100%;display:block;}
   .vignette{position:fixed;inset:0;pointer-events:none;
     background:radial-gradient(115% 85% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%);}
+
   /* ===== 代码面板 ===== */
   .code{
     position:fixed;left:3.6vw;top:20vh;width:min(30vw,380px);
@@ -58,6 +59,7 @@
     background:rgba(255,170,220,.85);animation:blink 1.05s steps(1) infinite;
   }
   @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+
   /* ===== 祝福文字 ===== */
   .greet{
     position:fixed;right:6vw;top:26vh;text-align:left;z-index:3;
@@ -90,14 +92,17 @@
     color:rgba(255,220,238,.9);
     text-shadow:0 0 16px rgba(255,110,190,.32);
   }
+
   .hint{
     position:fixed;left:0;right:0;bottom:max(2.2vh,14px);
     text-align:center;font-size:11.5px;letter-spacing:1.2px;
     color:rgba(235,180,215,.42);z-index:3;pointer-events:none;
     transition:opacity .8s ease;
   }
+
   .scrim{position:fixed;left:0;right:0;bottom:0;height:38vh;pointer-events:none;z-index:2;display:none;
     background:linear-gradient(180deg,rgba(5,1,6,0) 0%,rgba(5,1,6,.72) 42%,rgba(5,1,6,.95) 100%);}
+
   @media (max-width:820px){
     .scrim{display:block;}
     .code{left:5vw;top:3.6vh;width:72vw;font-size:8.6px;line-height:1.58;opacity:.9;}
@@ -116,25 +121,31 @@
 <canvas id="scene"></canvas>
 <div class="vignette"></div>
 <div class="scrim"></div>
+
 <!-- ===== 代码面板 ===== -->
 <div class="code" id="code">
   <div class="file">noel.js</div>
   <div class="rule"></div>
   <div id="codeLines"></div>
 </div>
+
 <!-- ===== 祝福 ===== -->
 <div class="greet" id="greet">
   <h1>Merry Christmas</h1>
   <p class="to">TO: <span id="toName" contenteditable="true" spellcheck="false">宝贝</span></p>
   <p class="msg">圣诞快乐！<br>但愿这个冬天，爱与好运同在，<br>在无法预料的未来里，<br>我们平安就好。</p>
 </div>
-<div class="hint" id="hint">轻点名字可改名 · 点空白处重播</div>
+
+<div class="hint" id="hint">点空白处重播</div>
+
 <script>
 (function(){
   'use strict';
+
   var cv = document.getElementById('scene');
   var ctx = cv.getContext('2d');
   var W = 0, H = 0, DPR = 1;
+
   /* ---------- 代码行数据 ---------- */
   var CODE = [
     {n:1, parts:[['t-com','// Christmas Eve']]},
@@ -151,6 +162,7 @@
     {n:12, parts:[['t-var','tree.tip'],['t-op',' = '],['t-fn','heart'],['t-op','(dust);']]},
     {n:13, parts:[['t-fn','write'],['t-op','("'],['t-str','Merry Christmas'],['t-op','");']]}
   ];
+
   var linesHost = document.getElementById('codeLines');
   var lineObjs = CODE.map(function(item, idx){
     var ln = document.createElement('div');
@@ -163,6 +175,7 @@
     ln.appendChild(num);
     ln.appendChild(body);
     linesHost.appendChild(ln);
+
     var parts = item.parts.map(function(p){
       var s = document.createElement('span');
       s.className = p[0];
@@ -175,6 +188,7 @@
   });
   var cursorEl = document.createElement('span');
   cursorEl.className = 'cursor';
+
   function setLineState(lo, count, isActive){
     if (lo.shown === count && !isActive) return;
     lo.shown = count;
@@ -188,6 +202,7 @@
     }
     if (isActive && cursorEl.parentNode !== lo.body) lo.body.appendChild(cursorEl);
   }
+
   function renderCode(budget){
     var acc = 0;
     var active = null;
@@ -215,16 +230,19 @@
     for (var i=0;i<lineObjs.length;i++) setLineState(lineObjs[i], 0, false);
     lineObjs[0].body.appendChild(cursorEl);
   }
+
   /* ---------- 场景参数 ---------- */
   var G = {};
   var particles = [];
   var snow = [];
   var ribbonPts = [];
   var heartPts = [];
+
   function rand(a,b){ return a + Math.random()*(b-a); }
   function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
   function easeOutCubic(x){ x = clamp(x,0,1); return 1 - Math.pow(1-x,3); }
   function easeInOutQuad(x){ x = clamp(x,0,1); return x<0.5 ? 2*x*x : 1-Math.pow(-2*x+2,2)/2; }
+
   function treeRadiusAt(h){
     // h: 距底面高度
     var f = clamp(h / G.treeH, 0, 1);
@@ -235,6 +253,7 @@
     r *= 1 + 0.16 * Math.pow(f, 4);
     return r;
   }
+
   function build(){
     if (W < 820){
       G.treeH = Math.max(220, Math.min(H*0.44, W*1.0));
@@ -246,6 +265,7 @@
       G.cx = W*0.5 + Math.min(W*0.02, 30);
     }
     G.R = G.treeH*0.40;
+
     var N = Math.round(clamp(W*H/40, 5200, 26000));
     particles = new Array(N);
     for (var i=0;i<N;i++){
@@ -280,6 +300,7 @@
         speed: rand(0.6, 2.1)
       };
     }
+
     // 丝带（螺旋）
     ribbonPts = [];
     var turns = 4.8, M = 900;
@@ -294,6 +315,7 @@
         s: s
       });
     }
+
     // 心形（树顶）
     heartPts = [];
     var hs = G.treeH*0.085;
@@ -309,6 +331,7 @@
         phase: Math.random()*Math.PI*2
       });
     }
+
     // 雪
     snow = [];
     var SN = Math.round(clamp(W*H/4200, 90, 320));
@@ -319,17 +342,21 @@
         phase: Math.random()*Math.PI*2, a: rand(0.15,0.6)
       });
     }
+
     // 离屏光晕画布
     bloom.width = Math.max(1, Math.round(W*0.34));
     bloom.height = Math.max(1, Math.round(H*0.34));
   }
+
   function hsl(h,s,l){
     h = ((h%360)+360)%360; s = clamp(s,0,100); l = clamp(l,0,100);
     return 'hsl(' + h.toFixed(0) + ',' + s.toFixed(0) + '%,' + l.toFixed(0) + '%)';
   }
+
   /* ---------- 绘制 ---------- */
   var bloom = document.createElement('canvas');
   var bctx = bloom.getContext('2d');
+
   function drawGroundGlow(t){
     var on = easeOutCubic((t-2.6)/3.0);
     if (on <= 0) return;
@@ -348,6 +375,7 @@
     ctx.fill();
     ctx.restore();
   }
+
   function drawParticles(t){
     ctx.globalCompositeOperation = 'lighter';
     for (var i=0;i<particles.length;i++){
@@ -376,6 +404,7 @@
     }
     ctx.globalAlpha = 1;
   }
+
   function drawRibbon(t){
     var prog = easeInOutQuad((t - 3.1)/2.6);
     if (prog <= 0) return;
@@ -394,6 +423,7 @@
     }
     ctx.globalAlpha = 1;
   }
+
   function drawHeart(t){
     var prog = easeOutCubic((t - 5.0)/1.2);
     if (prog <= 0) return;
@@ -408,6 +438,7 @@
     }
     ctx.globalAlpha = 1;
   }
+
   function drawGift(t){
     var prog = easeOutCubic((t - 4.4)/1.1);
     if (prog <= 0) return;
@@ -439,6 +470,7 @@
     ctx.restore();
     ctx.globalAlpha = 1;
   }
+
   function drawSnow(t, dt){
     ctx.globalCompositeOperation = 'lighter';
     for (var i=0;i<snow.length;i++){
@@ -455,6 +487,7 @@
     }
     ctx.globalAlpha = 1;
   }
+
   function drawBloom(){
     if (!bctx.filter) { /* 不支持 filter 就跳过光晕 */ }
     bctx.setTransform(1,0,0,1,0,0);
@@ -469,12 +502,14 @@
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
   }
+
   /* ---------- 主循环 ---------- */
   var t0 = performance.now();
   var lastTs = t0;
   var codeStart = 2.9;
   var typingOn = false;
   var greetEl = document.getElementById('greet');
+
   function reset(){
     t0 = performance.now();
     lastTs = t0;
@@ -482,12 +517,15 @@
     resetCode();
     greetEl.classList.remove('on');
   }
+
   function loop(ts){
     var t = (ts - t0)/1000;
     var dt = Math.min(0.05, (ts - lastTs)/1000);
     lastTs = ts;
+
     ctx.setTransform(DPR,0,0,DPR,0,0);
     ctx.clearRect(0,0,W,H);
+
     drawGroundGlow(t);
     drawParticles(t);
     drawRibbon(t);
@@ -495,6 +533,7 @@
     drawHeart(t);
     drawSnow(t, dt);
     drawBloom();
+
     // 代码打字
     if (t > codeStart){
       if (!typingOn){ typingOn = true; }
@@ -503,8 +542,10 @@
       renderCode(budget);
     }
     if (t > 5.6 && !greetEl.classList.contains('on')) greetEl.classList.add('on');
+
     requestAnimationFrame(loop);
   }
+
   /* ---------- 尺寸 ---------- */
   var resizeTimer = null;
   function applySize(){
@@ -525,6 +566,7 @@
       reset();
     }, 220);
   }
+
   /* ---------- 交互 ---------- */
   document.addEventListener('click', function(e){
     if (e.target && (e.target.id === 'toName' || e.target.closest && e.target.closest('#toName'))) return;
@@ -536,6 +578,7 @@
   document.getElementById('toName').addEventListener('keydown', function(e){
     if (e.key === 'Enter'){ e.preventDefault(); this.blur(); }
   });
+
   applySize();
   resetCode();
   requestAnimationFrame(function(ts){
